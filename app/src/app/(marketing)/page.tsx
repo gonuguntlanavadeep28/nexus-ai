@@ -16,6 +16,7 @@ import {
 import { ExpandingAccordion, type Feature } from "@/components/marketing/expanding-accordion";
 import { Marquee } from "@/components/marketing/marquee";
 import { Faq } from "@/components/marketing/faq";
+import { site } from "@/lib/site";
 
 /**
  * Landing — faithful implementation of the approved Concept H prototype
@@ -123,8 +124,36 @@ const steps = [
 ];
 
 export default function LandingPage() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: site.name,
+        url: site.url,
+        description: site.description,
+        inLanguage: "en-IN",
+      },
+      {
+        "@type": "Organization",
+        name: site.name,
+        url: site.url,
+        logo: `${site.url}/icons/icon-512.png`,
+      },
+      {
+        "@type": "SoftwareApplication",
+        name: site.name,
+        applicationCategory: "EducationalApplication",
+        operatingSystem: "Web, Android",
+        url: site.url,
+        description: site.description,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+      },
+    ],
+  };
   return (
     <div className="frame">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* hairline-grid registration marks */}
       <span aria-hidden className="absolute top-28 left-5 z-[3] font-mono text-sm text-grey-2">
         +
@@ -142,7 +171,7 @@ export default function LandingPage() {
           {/* warm sepia duotone campus photograph, motion-blurred, right half */}
           <Image
             src="/hero-campus-dusk.webp"
-            alt=""
+            alt="Indian college campus at dusk"
             fill
             priority
             sizes="100vw"

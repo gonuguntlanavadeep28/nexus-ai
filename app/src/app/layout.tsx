@@ -3,7 +3,7 @@ import { Archivo, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
-import { env } from "@/lib/env";
+import { site } from "@/lib/site";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -29,11 +29,34 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
-  title: { default: "NEXUS AI — Student to Hired", template: "%s · NEXUS AI" },
-  description:
-    "An AI career platform for Indian college students. Resumes, roadmaps, interviews and honest college data.",
-  applicationName: "NEXUS AI",
+  metadataBase: new URL(site.url),
+  title: { default: `${site.name} — ${site.tagline}`, template: `%s · ${site.name}` },
+  description: site.description,
+  keywords: [...site.keywords],
+  authors: [{ name: site.name }],
+  creator: site.name,
+  publisher: site.name,
+  category: "education",
+  alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
+  openGraph: {
+    type: "website",
+    locale: site.locale,
+    url: site.url,
+    siteName: site.name,
+    title: `${site.name} — ${site.tagline}`,
+    description: site.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${site.name} — ${site.tagline}`,
+    description: site.description,
+  },
+  applicationName: site.name,
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [

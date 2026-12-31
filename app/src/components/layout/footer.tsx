@@ -4,9 +4,23 @@ import { Badge } from "@/components/ui/badge";
 const columns = [
   {
     title: "Platform",
-    links: ["AI Resume Studio", "Smart Skill Path", "Mock Interviews", "College Research"],
+    links: [
+      { label: "College Research", href: "/colleges" },
+      { label: "AI Mentor", href: "/register" },
+      { label: "Resume Analyser", href: "/register" },
+      { label: "Interview Preparation", href: "/register" },
+      { label: "Career Roadmap", href: "/register" },
+    ],
   },
-  { title: "Students", links: ["How it works", "Questions", "Sign in", "Start free"] },
+  {
+    title: "Students",
+    links: [
+      { label: "How it works", href: "/#platform" },
+      { label: "Questions", href: "/#faq" },
+      { label: "Sign in", href: "/login" },
+      { label: "Start free", href: "/register" },
+    ],
+  },
 ];
 
 /** Footer as a designed closing section: oversized wordmark, hairlines. */
@@ -27,16 +41,10 @@ function Footer() {
           <nav key={col.title} aria-label={col.title}>
             <p className="meta mb-4">{col.title}</p>
             <ul className="space-y-1">
-              {col.links.map((label) => (
+              {col.links.map(({ label, href }) => (
                 <li key={label}>
                   <Link
-                    href={
-                      label === "Sign in"
-                        ? "/login"
-                        : label === "Start free"
-                          ? "/register"
-                          : "/#platform"
-                    }
+href={href}
                     className="inline-flex min-h-11 items-center text-[15px] text-body transition-colors hover:text-ink"
                   >
                     {label}
@@ -47,13 +55,13 @@ function Footer() {
           </nav>
         ))}
         <div>
-          <p className="meta mb-4">Foundation build</p>
+          <p className="meta mb-4">Honest by design</p>
           <p className="text-sm leading-relaxed text-grey">
-            Phase 05 landing implementation. No live data, statistics, testimonials or college
-            facts are shown in this build.
+            College facts carry a source and verification date, or are marked not verified.
+            AI scores are labelled estimates. Nothing is invented.
           </p>
           <Badge variant="sample" className="mt-4">
-            Sample interface
+            Free for students
           </Badge>
         </div>
       </div>
@@ -64,7 +72,7 @@ function Footer() {
         Nexus AI<span className="text-lime/20">.</span>
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-hairline-soft pt-6">
-        <p className="meta">© 2026 Nexus AI · Foundation</p>
+        <p className="meta">© 2027 Nexus AI</p>
         <p className="meta">India — Campus to career</p>
         <p className="meta">No noise. Just direction.</p>
       </div>
