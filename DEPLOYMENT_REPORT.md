@@ -1,8 +1,30 @@
 # NEXUS AI — Deployment Report (Phase 12)
 
-**Status: prepared locally, NOT yet deployed.** No GitHub push and no Vercel
-deployment have happened — those need the owner's accounts. Deployment is
-only "successful" after the production URL is opened and smoke-tested.
+**Status: DEPLOYED AND VERIFIED LIVE (2027-01-01 IST).**
+- GitHub: https://github.com/gonuguntlanavadeep28/nexus-ai (public, main)
+- Live app: https://nexus-ai-murex-two.vercel.app
+- Verified: landing, /colleges and /login return 200 with correct titles,
+  CSP/security headers present, unauthenticated AI API returns 401.
+- Deployment method: code pushed via GitHub snapshot (211 UTF-8 files;
+  screenshot PNGs excluded, hero WebP stored as chunked base64 decoded at
+  build). Vercel project `nexus-ai` (Hobby/free) deployed directly from
+  uploaded app files because Vercel Git linking requires a GitHub Login
+  Connection in the owner's Vercel account (add it in Vercel → Settings →
+  Login Connections to enable auto-deploy on push; root directory `app`).
+- Env vars set in Vercel (names only): NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, NEXT_PUBLIC_APP_URL
+  (= production URL), AI_PROVIDER_BASE_URL/MODEL/NAME, AI limits.
+  No AI_PROVIDER_API_KEY yet (Demo AI), no service-role key.
+
+## Remaining owner steps
+1. Supabase → Authentication → URL Configuration: Site URL =
+   `https://nexus-ai-murex-two.vercel.app`; Redirect URLs add
+   `https://nexus-ai-murex-two.vercel.app/auth/callback`.
+2. Live AI: Vercel → nexus-ai → Settings → Environment Variables → add
+   `AI_PROVIDER_API_KEY` (Gemini key, Production+Preview) → redeploy.
+3. Before public launch: re-enable email confirmation + SMTP in Supabase.
+4. Open the live URL on your real phone and smoke-test register → onboarding
+   → dashboard → mentor → colleges → resume → community, plus admin login.
 **Free-tier only:** no paid plan, add-on or paid API is required anywhere
 below. If any step demands billing, stop and use the noted alternative.
 
