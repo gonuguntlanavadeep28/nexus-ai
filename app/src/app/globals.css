@@ -257,3 +257,9 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Mobile nav responsiveness: no tap delay/highlight flash, instant press feel */
+* { -webkit-tap-highlight-color: transparent; }
+a, button, [role="button"] { touch-action: manipulation; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

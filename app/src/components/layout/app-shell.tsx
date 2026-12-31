@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import {
   Building2,
@@ -62,7 +62,19 @@ function AppShell({
   userEmail: string | null;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const reduce = useReducedMotion();
+  // Optimistic pending tab: highlight moves the instant a tab is tapped,
+  // instead of waiting for the server page (felt like "not responding").
+  const [pendingHref, setPendingHref] = React.useState<string | null>(null);
+  // Prefetch every main tab when the browser is idle so taps are instant.
+  React.useEffect(() => {
+    const run = () => nav.forEach((e) => { try { router.prefetch(e.href); } catch { /* prefetch is best-effort */ } });
+    const ric = window.requestIdleCallback?.bind(window);
+    if (ric) { const id = ric(run); return () => window.cancelIdleCallback?.(id); }
+    const id = window.setTimeout(run, 600);
+    return () => window.clearTimeout(id);
+  }, [router]);
   // Track the query string so /ai?tab=… nav entries highlight individually
   // (useSearchParams would force a Suspense boundary around the shell).
   const search = React.useSyncExternalStore(
@@ -80,12 +92,12 @@ function AppShell({
     const [entryPath, entryQuery] = entry.href.split("?");
     const active =
       entry.enabled &&
-      pathname === entryPath &&
-      (!entryQuery || search === `?${entryQuery}`);
+      (pendingHref && pendingHref.split('?')[0] !== pathname ? pendingHref === entry.href
+        : pathname === entryPath && (!entryQuery || search === `?${entryQuery}`));
     const classes = cn(
-      "flex items-center gap-3 rounded-pill text-[15px] transition-colors duration-[260ms]",
+      "flex touch-manipulation select-none items-center gap-3 rounded-pill text-[15px] transition-[background-color,color,transform] duration-150 active:scale-[0.96]",
       mobile
-        ? "min-h-12 flex-col justify-center gap-1 px-0.5 text-[9px] tracking-tight"
+        ? "min-h-[52px] min-w-[68px] shrink-0 snap-start flex-col justify-center gap-1 px-2 text-[10px] tracking-tight"
         : "min-h-12 px-5",
       active
         ? "bg-ink font-semibold text-[#0a0a0a]"
@@ -111,11 +123,16 @@ function AppShell({
       <Link
         key={entry.label}
         href={entry.href}
+        prefetch={true}
+        onClick={() => setPendingHref(entry.href)}
         aria-current={active ? "page" : undefined}
         className={classes}
       >
         <Icon className="size-5 shrink-0" aria-hidden />
         {entry.label}
+        {pendingHref === entry.href && pathname !== entryPath ? (
+          <span aria-hidden className="size-1.5 animate-ping rounded-full bg-lime" />
+        ) : null}
       </Link>
     );
   };
@@ -203,7 +220,7 @@ function AppShell({
       {/* mobile bottom nav */}
       <nav
         aria-label="Student"
-        className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-8 rounded-pill border border-hairline bg-card-2/92 p-1.5 shadow-[var(--shadow-float)] backdrop-blur-md lg:hidden"
+        className="no-scrollbar fixed inset-x-3 bottom-3 z-40 flex snap-x snap-mandatory gap-1 overflow-x-auto rounded-pill border border-hairline bg-card-2/92 p-1.5 shadow-[var(--shadow-float)] backdrop-blur-md [mask-image:linear-gradient(to_right,black_92%,transparent)] lg:hidden"
       >
         {nav.map((entry) => item(entry, true))}
       </nav>

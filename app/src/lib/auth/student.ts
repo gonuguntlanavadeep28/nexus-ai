@@ -38,11 +38,13 @@ export const getCurrentStudent = cache(async (): Promise<CurrentStudent> => {
     return { configured: true, user: null, profile: null, student: null, onboardingComplete: false };
   }
 
-  let { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .maybeSingle<ProfileRow>();
+  // Parallel: profile + student profile in one round-trip window
+  // (was sequential waterfall on every page navigation).
+  const [{ data: profileData }, { data: student }] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", user.id).maybeSingle<ProfileRow>(),
+    supabase.from("student_profiles").select("*").eq("user_id", user.id).maybeSingle<StudentProfileRow>(),
+  ]);
+  let profile = profileData;
 
   if (!profile) {
     const displayName =
@@ -57,12 +59,6 @@ export const getCurrentStudent = cache(async (): Promise<CurrentStudent> => {
       .maybeSingle<ProfileRow>();
     profile = created ?? null;
   }
-
-  const { data: student } = await supabase
-    .from("student_profiles")
-    .select("*")
-    .eq("user_id", user.id)
-    .maybeSingle<StudentProfileRow>();
 
   return {
     configured: true,

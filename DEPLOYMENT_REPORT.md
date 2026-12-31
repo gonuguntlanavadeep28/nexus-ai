@@ -191,3 +191,11 @@ without a backup (Supabase → Database → Backups).
 - Vercel connected, team deepu (Hobby/free). Project `nexus-ai` created (prj_MfQ1V6TXRECHWrKF2p4kIk9hGY6E) with env vars set: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, NEXT_PUBLIC_APP_URL (placeholder production URL, update after first deploy), AI_PROVIDER_BASE_URL, AI_PROVIDER_MODEL, AI_PROVIDER_NAME, AI_DAILY_LIMIT, AI_DEMO_DAILY_LIMIT, AI_RATE_LIMIT_PER_MINUTE, AI_TIMEOUT_MS. No AI_PROVIDER_API_KEY (owner adds in Vercel dashboard), no service-role key.
 - Direct file deployment via connector CLI blocked by OS argument-size limit for the full app payload; Git-linked deployment is the correct route once the repo exists.
 - Hero .webp assets stored as .webp.b64 text + prebuild decode script (verified byte-identical hashes, production build passes) so the text-only GitHub snapshot push works. Screenshot PNGs excluded from snapshot; README embeds removed.
+
+## Android APK (2027-01-01)
+- `NEXUS-AI-v1.0.apk` (34 KB, package `ai.nexus.app`, v1.0, min Android 7.0 / target 14)
+  built from `android/` — native Java WebView shell loading the live site, so all
+  features/animations/AI/security/admin are identical and website updates appear
+  automatically. Debug-signed for direct install/sharing; Play Store needs release
+  keystore + AAB. Not device-tested (no emulator); signature + manifest verified.
+  iPhones cannot install APKs.

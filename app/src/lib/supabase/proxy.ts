@@ -60,11 +60,23 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  // getUser() validates the JWT with Supabase Auth (never trust cookie data
-  // alone for authorisation decisions).
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Routing-only check: getClaims() verifies the JWT signature locally
+  // (JWKS cached) instead of a network round-trip to Supabase Auth on
+  // EVERY navigation/prefetch — that round-trip made tab taps feel stuck.
+  // Authorisation is unchanged: pages/APIs still call auth.getUser()
+  // server-side and RLS governs all data. Fallback to getUser() on error.
+  let user: { id: string } | null = null;
+  try {
+    const { data, error } = await supabase.auth.getClaims();
+    if (!error && data?.claims?.sub) user = { id: String(data.claims.sub) };
+    else if (error) {
+      const res = await supabase.auth.getUser();
+      user = res.data.user;
+    }
+  } catch {
+    const res = await supabase.auth.getUser();
+    user = res.data.user;
+  }
 
   const { pathname } = request.nextUrl;
   const isProtected = PROTECTED_PREFIXES.some(

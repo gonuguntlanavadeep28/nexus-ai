@@ -1,25 +1,35 @@
 // Decode base64-encoded public assets at build time.
-// The .webp originals are stored as chunked .webp.b64.partNN text so the
-// repository can be published through text-only tooling with size limits;
-// this regenerates them byte-identically.
-import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
+// Binary originals (hero .webp, PWA icons/splash .png) are stored as chunked
+// "<name>.b64.partNN" text so the repository can be published through
+// text-only tooling with size limits; this regenerates them byte-identically.
+import { readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
-for (const name of ["hero-campus-dusk.webp", "chrome-knot-alpha.webp"]) {
-  const parts = readdirSync(publicDir)
-    .filter((f) => f.startsWith(`${name}.b64.part`))
-    .sort();
-  let b64 = "";
-  if (parts.length) {
-    b64 = parts.map((p) => readFileSync(join(publicDir, p), "utf8")).join("");
-  } else if (existsSync(join(publicDir, `${name}.b64`))) {
-    b64 = readFileSync(join(publicDir, `${name}.b64`), "utf8");
-  } else {
-    continue;
-  }
+
+function walk(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? walk(path) : [path];
+  });
+}
+
+const partsByTarget = new Map();
+for (const path of walk(publicDir)) {
+  const match = path.match(/^(.*)\.b64\.part\d+$/);
+  if (!match) continue;
+  const list = partsByTarget.get(match[1]) ?? [];
+  list.push(path);
+  partsByTarget.set(match[1], list);
+}
+
+for (const [target, parts] of [...partsByTarget.entries()].sort()) {
+  const b64 = parts
+    .sort()
+    .map((p) => readFileSync(p, "utf8"))
+    .join("");
   const data = Buffer.from(b64.replace(/\s/g, ""), "base64");
-  writeFileSync(join(publicDir, name), data);
-  console.log(`decoded ${name} (${data.length} bytes)`);
+  writeFileSync(target, data);
+  console.log(`decoded ${target.slice(publicDir.length + 1)} (${data.length} bytes)`);
 }
