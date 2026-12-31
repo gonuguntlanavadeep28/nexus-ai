@@ -1,0 +1,259 @@
+@import "tailwindcss";
+
+/* NEXUS AI — Concept H "Student to Hired: restraint + scale" (approved 2026-12-31).
+   Tokens mirror ../../design/tokens.css. Near-monochrome base, ONE lime accent,
+   hairline borders instead of shadows, pill geometry, strict 4-step type scale. */
+:root {
+  --bg: #0a0a0a;
+  --bg-frame: #0e0e0e;
+  --card: #141414;
+  --card-2: #181818;
+  --hairline: rgba(255, 255, 255, 0.12);
+  --hairline-soft: rgba(255, 255, 255, 0.07);
+  --ink: #f5f5f2;
+  --body: #c9c9c4;
+  --grey: #9a9a94;
+  --grey-2: #8a8a84; /* raised from prototype for AA on small meta */
+  --lime: #c8f31d;
+  --lime-dim: rgba(200, 243, 29, 0.14);
+  --on-lime: #0a0a0a;
+  --warm-duotone: #925f34;
+  --unverified: #e8c476;
+  --danger: #ff7a7a;
+
+  --radius-frame: 28px;
+  --radius-lg: 24px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+
+  --gutter: clamp(20px, 4vw, 56px);
+  --section-y: clamp(80px, 11vw, 150px);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-hover: 260ms;
+  --dur-rollover: 350ms;
+  --dur-expand: 650ms;
+  --dur-marquee: 26s;
+
+  --shadow-float: 0 18px 50px rgba(0, 0, 0, 0.55);
+  --shadow-chrome: 0 34px 60px rgba(0, 0, 0, 0.6);
+
+  /* shadcn/ui semantic mapping */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --popover: var(--card-2);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: #0a0a0a;
+  --secondary: var(--card-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--card);
+  --muted-foreground: var(--grey);
+  --accent: var(--lime);
+  --accent-foreground: var(--on-lime);
+  --destructive: var(--danger);
+  --border: var(--hairline);
+  --input: var(--hairline);
+  --ring: var(--lime);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-frame: var(--bg-frame);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-hairline: var(--hairline);
+  --color-hairline-soft: var(--hairline-soft);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-grey: var(--grey);
+  --color-grey-2: var(--grey-2);
+  --color-lime: var(--lime);
+  --color-lime-dim: var(--lime-dim);
+  --color-on-lime: var(--on-lime);
+  --color-unverified: var(--unverified);
+  --color-danger: var(--danger);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-archivo), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --radius-frame: var(--radius-frame);
+  --radius-lg: var(--radius-lg);
+  --radius-md: var(--radius-md);
+  --radius-sm: var(--radius-sm);
+  --radius-pill: var(--radius-pill);
+
+  --breakpoint-xs: 30rem;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--lime);
+    color: #0a0a0a;
+  }
+  :focus-visible {
+    outline: 2px solid var(--lime);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--grey);
+  }
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--grey-2);
+  }
+  .serif-accent {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-transform: none;
+  }
+  .text-display {
+    font-size: clamp(60px, 10.8vw, 186px);
+    line-height: 0.86;
+    font-weight: 850;
+    font-stretch: 72%;
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
+  }
+  /* Phase 05 hero headline: three stacked lines, same condensed system */
+  .text-hero {
+    font-size: clamp(42px, 6.9vw, 116px);
+    line-height: 0.94;
+    font-weight: 850;
+    font-stretch: 74%;
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
+  }
+  .text-section {
+    font-size: clamp(38px, 6.4vw, 92px);
+    line-height: 0.96;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+  .frame {
+    margin: 12px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-frame);
+    overflow: hidden;
+    position: relative;
+    background:
+      linear-gradient(90deg, var(--hairline-soft) 1px, transparent 1px) 0 0 / 25% 100%,
+      var(--bg-frame);
+  }
+  .gutter-x {
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+  }
+  .section-y {
+    padding-top: var(--section-y);
+    padding-bottom: var(--section-y);
+  }
+  /* CTA label rollover (CSS; Motion is not used on the same element) */
+  .roll {
+    display: inline-block;
+    overflow: hidden;
+    height: 1.25em;
+    line-height: 1.25em;
+    vertical-align: middle;
+  }
+  .roll > span {
+    display: block;
+    transition: transform var(--dur-rollover) var(--ease-out);
+  }
+  .group:hover .roll > span,
+  .group:focus-visible .roll > span {
+    transform: translateY(-1.25em);
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee var(--dur-marquee) linear infinite;
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .chrome-float {
+    animation: chrome-float 9s ease-in-out infinite;
+  }
+  @keyframes chrome-float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-2deg);
+    }
+    50% {
+      transform: translateY(-16px) rotate(2deg);
+    }
+  }
+  /* GSAP sets final state; pre-reveal state only when JS+motion allowed */
+  [data-reveal] {
+    will-change: opacity, transform;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track,
+  .chrome-float {
+    animation: none;
+  }
+  .roll > span {
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

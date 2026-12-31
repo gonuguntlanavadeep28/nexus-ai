@@ -1,0 +1,90 @@
+/* NEXUS AI design tokens — Phase 04, Concept H "Student to Hired: restraint + scale".
+   Approved by user 2026-12-31. Replaces the rejected navy/ice/champagne glass system.
+   Source of truth; maps to Tailwind theme at implementation. */
+
+:root{
+  /* ---- colour: near-monochrome base, ONE accent ---- */
+  --bg:#0a0a0a;              /* page canvas */
+  --bg-frame:#0e0e0e;        /* inset hero frame */
+  --card:#141414;            /* charcoal card */
+  --card-2:#181818;          /* raised / hover card */
+  --hairline:rgba(255,255,255,.12);       /* 1px borders, grid rules */
+  --hairline-soft:rgba(255,255,255,.07);  /* inner dividers */
+  --ink:#f5f5f2;             /* headings, primary CTA fill */
+  --body:#c9c9c4;            /* body text (app views: this or lighter) */
+  --grey:#9a9a94;            /* secondary / meta on landing */
+  --grey-2:#6f6f6a;          /* faintest meta — large/decorative only, never body */
+  --lime:#c8f31d;            /* THE accent: punctuation, active states, marquee, quota */
+  --lime-dim:rgba(200,243,29,.14);
+  --on-lime:#0a0a0a;         /* text on lime */
+  --warm-duotone:#925f34;    /* imagery grade reference (campus photo treatment) */
+  --unverified:#e8c476;      /* "Not verified yet" state only */
+  --success:#c8f31d;         /* success = lime, no second green */
+  --warning:#e8c476;
+  --danger:#ff7a7a;
+
+  /* ---- type: one grotesque + one italic serif accent + mono meta ---- */
+  --font-sans:"Archivo",system-ui,-apple-system,sans-serif;
+  --font-serif-accent:"Instrument Serif",Georgia,serif; /* italic accent word only */
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;  /* eyebrows, indices, meta */
+  /* strict 4-step scale — refuse intermediate sizes */
+  --text-display:clamp(58px,11.2vw,176px);   /* hero, viewport-width, lh .88, ls -.035em */
+  --text-section:clamp(40px,6.4vw,92px);     /* section headings, lh .96, ls -.03em */
+  --text-card:20px;                          /* card titles 19–28px semibold */
+  --text-body:16px;                          /* body 15–17px, lh 1.55–1.65 */
+  --text-meta:11px;                          /* mono uppercase, ls .14–.18em */
+  --leading-display:.88;
+  --leading-section:.96;
+  --leading-body:1.6;
+  --tracking-display:-.035em;
+  --tracking-section:-.03em;
+  --tracking-meta:.16em;
+
+  /* ---- geometry: one radius system ---- */
+  --radius-frame:28px;   /* inset hero frame */
+  --radius-lg:24px;      /* expanding panels, upload zone */
+  --radius-md:18px;      /* cards */
+  --radius-sm:12px;      /* inner elements */
+  --radius-pill:999px;   /* CTAs, chips, nav, inputs — pill geometry everywhere */
+  --border:1px solid var(--hairline);
+  --border-soft:1px solid var(--hairline-soft);
+
+  /* ---- spacing ---- */
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px;
+  --space-6:32px; --space-7:48px; --space-8:64px; --space-9:96px; --space-10:150px;
+  --gutter:clamp(20px,4vw,56px);
+  --section-y:clamp(80px,11vw,150px);
+  --frame-margin:12px;
+
+  /* ---- motion: calm, consistent, earned ---- */
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --dur-hover:260ms;        /* hovers 200–350ms, never longer */
+  --dur-rollover:350ms;     /* CTA label rollover */
+  --dur-expand:650ms;       /* expanding accordion panels */
+  --dur-reveal:800ms;       /* fade-up scroll reveals */
+  --stagger-reveal:80ms;    /* 60–100ms stagger within groups */
+  --dur-page:450ms;         /* marketing page transitions 300–500ms */
+  --dur-marquee:26s;        /* one marquee maximum */
+
+  /* ---- elevation: borders, not shadows (shadow only for floating chrome) ---- */
+  --shadow-float:0 18px 50px rgba(0,0,0,.55);
+  --shadow-chrome:0 34px 60px rgba(0,0,0,.6);
+
+  /* ---- accessibility floors ---- */
+  --touch-min:44px;
+  --focus-ring:2px solid var(--lime);
+}
+
+/* App (Operate) mode overrides: same system, clearer.
+   Body text never below --body on --card; meta grey only for labels. */
+[data-mode="app"]{
+  --text-body:15px;
+  --leading-body:1.6;
+}
+
+@media (prefers-reduced-motion: reduce){
+  :root{
+    --dur-hover:0ms; --dur-rollover:0ms; --dur-expand:0ms;
+    --dur-reveal:0ms; --stagger-reveal:0ms; --dur-page:0ms;
+  }
+}

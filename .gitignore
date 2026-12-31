@@ -1,0 +1,29 @@
+# dependencies / build
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets — never commit
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+
+# test / tooling output
+test-results/
+playwright-report/
+coverage/
+
+# local junk
+.DS_Store
+*.log
+
+# generated design explorations (not shipped)
+design/concepts/

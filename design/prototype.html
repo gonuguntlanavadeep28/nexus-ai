@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS AI — Concept H Prototype · Student to Hired</title>
+<meta name="description" content="Phase 04 design prototype. Sample data only — no real college facts, statistics or testimonials.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0a; --bg2:#0e0e0e; --card:#141414; --card2:#181818;
+  --hair:rgba(255,255,255,.12); --hair2:rgba(255,255,255,.07);
+  --ink:#f5f5f2; --body:#c9c9c4; --grey:#9a9a94; --grey2:#6f6f6a;
+  --lime:#c8f31d; --lime-dim:rgba(200,243,29,.14);
+  --r-lg:24px; --r-md:18px; --r-sm:12px; --r-pill:999px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --t-hover:260ms; --t-reveal:800ms;
+  --sans:"Archivo",system-ui,sans-serif;
+  --serif:"Instrument Serif",Georgia,serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--lime);color:#0a0a0a}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;color:inherit;background:none;border:none}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:4px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--grey)}
+.eyebrow .dot{color:var(--lime)}
+.meta{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey2)}
+.serif-i{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em;text-transform:none}
+.lime{color:var(--lime)}
+.sample-chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);border:1px solid rgba(200,243,29,.4);border-radius:var(--r-pill);padding:4px 10px}
+.sample-chip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--lime)}
+
+/* ---------- view switcher ---------- */
+.switcher{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:200;display:flex;align-items:center;gap:2px;background:rgba(16,16,16,.88);backdrop-filter:blur(14px);border:1px solid var(--hair);border-radius:var(--r-pill);padding:5px;box-shadow:0 18px 50px rgba(0,0,0,.55);max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
+.switcher::-webkit-scrollbar{display:none}
+.switcher .sw-label{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey2);padding:0 10px;white-space:nowrap}
+.switcher button{min-height:44px;padding:0 15px;border-radius:var(--r-pill);font-size:13px;font-weight:500;color:var(--grey);white-space:nowrap;transition:color var(--t-hover),background var(--t-hover)}
+.switcher button:hover{color:var(--ink)}
+.switcher button[aria-pressed="true"]{background:var(--ink);color:#0a0a0a;font-weight:600}
+.view{display:none}
+.view.active{display:block;animation:viewIn .45s var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- shared components ---------- */
+.btn{display:inline-flex;align-items:center;gap:14px;background:var(--ink);color:#0a0a0a;border-radius:var(--r-pill);padding:8px 8px 8px 26px;font-size:16px;font-weight:600;min-height:56px;transition:transform var(--t-hover) var(--ease)}
+.btn:hover{transform:translateY(-2px)}
+.btn .chip{width:40px;height:40px;border-radius:50%;background:#0a0a0a;color:var(--ink);display:grid;place-items:center;font-size:17px;transition:transform var(--t-hover) var(--ease)}
+.btn:hover .chip{transform:rotate(45deg)}
+.btn-ghost{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--hair);border-radius:var(--r-pill);padding:0 22px;min-height:48px;font-size:14px;font-weight:500;transition:border-color var(--t-hover),background var(--t-hover)}
+.btn-ghost:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.04)}
+.roll{display:inline-block;overflow:hidden;height:1.25em;line-height:1.25em;vertical-align:middle}
+.roll span{display:block;transition:transform .35s var(--ease)}
+a:hover .roll span,button:hover .roll span{transform:translateY(-1.25em)}
+.pill-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--hair);border-radius:var(--r-pill);padding:7px 14px;font-size:13px;color:var(--body);transition:border-color var(--t-hover),color var(--t-hover);min-height:36px}
+.pill-chip:hover{border-color:rgba(200,243,29,.6);color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--hair2);border-radius:var(--r-md);padding:26px}
+.card h3{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.card p{color:var(--grey);font-size:14px;line-height:1.6}
+.rv{opacity:0;transform:translateY(26px);transition:opacity var(--t-reveal) var(--ease),transform var(--t-reveal) var(--ease);transition-delay:var(--d,0ms)}
+.rv.in{opacity:1;transform:none}
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--lime);width:0;transition:width 1.1s var(--ease) .15s}
+.in .bar i,.view.active .bar i{width:var(--w)}
+
+/* ---------- landing frame ---------- */
+.frame{margin:12px;border:1px solid var(--hair);border-radius:28px;overflow:hidden;position:relative;background:
+  linear-gradient(90deg,var(--hair2) 1px,transparent 1px) 0 0/25% 100%,
+  var(--bg2)}
+.plus{position:absolute;font-family:var(--mono);color:var(--grey2);font-size:14px;pointer-events:none;z-index:3}
+.hero{position:relative;min-height:calc(100svh - 24px);display:flex;flex-direction:column;padding:0 clamp(20px,4vw,56px);overflow:hidden}
+.hero-bg{position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(58% 72% at 86% 38%,rgba(146,96,52,.42),transparent 62%),
+  radial-gradient(40% 55% at 72% 62%,rgba(84,52,30,.35),transparent 65%),
+  radial-gradient(30% 40% at 96% 12%,rgba(200,140,80,.22),transparent 60%),
+  linear-gradient(100deg,#0a0a0a 34%,rgba(10,10,10,.55) 62%,rgba(26,18,12,.25))}
+.hero-bg::after{content:"";position:absolute;inset:0;opacity:.5;background:repeating-linear-gradient(90deg,transparent 0 3px,rgba(255,255,255,.014) 3px 4px)}
+.nav{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 0}
+.logo{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.logo .stop{color:var(--lime)}
+.logo small{display:block;font-family:var(--mono);font-weight:400;font-size:9px;letter-spacing:.22em;color:var(--grey);margin-top:6px;text-transform:uppercase}
+.nav-links{display:flex;gap:clamp(18px,3.4vw,48px);font-size:15px;color:var(--body)}
+.nav-links a{padding:12px 2px;transition:color var(--t-hover)}
+.nav-links a:hover{color:var(--ink)}
+.nav-cta{display:flex;align-items:center;gap:22px;font-size:15px}
+.hero-main{position:relative;z-index:4;flex:1;display:flex;flex-direction:column;justify-content:center;padding:4vh 0 3vh}
+.hero-eyebrow{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.hero-eyebrow .rule{height:1px;width:min(220px,26vw);background:var(--hair)}
+h1.display{font-size:clamp(58px,11.2vw,176px);line-height:.88;font-weight:800;letter-spacing:-.035em;text-transform:uppercase}
+h1.display .serif-i{font-size:1.04em;letter-spacing:-.02em}
+h1.display .stop{color:var(--lime)}
+.hero-sub{margin-top:34px;display:flex;align-items:center;gap:clamp(20px,4vw,56px);flex-wrap:wrap}
+.hero-sub p{max-width:460px;font-size:17px;line-height:1.55;color:var(--body)}
+.hero-note{border-left:1px solid var(--hair);padding-left:20px;color:var(--grey);font-size:14px;line-height:1.5}
+.chrome{position:absolute;z-index:3;right:clamp(2%,7vw,10%);top:30%;width:min(430px,38vw);aspect-ratio:1.25;pointer-events:none;filter:drop-shadow(0 34px 60px rgba(0,0,0,.6))}
+.chrome svg{width:100%;height:100%;overflow:visible;animation:chromeFloat 9s ease-in-out infinite}
+@keyframes chromeFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-16px) rotate(2deg)}}
+.hero-corners{position:relative;z-index:4;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:22px;gap:16px}
+.cities{writing-mode:vertical-rl;font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--grey);text-transform:uppercase}
+.hero-strip{position:relative;z-index:4;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--hair);margin:0 calc(clamp(20px,4vw,56px) * -1)}
+.hero-strip article{padding:24px clamp(18px,2.4vw,34px) 30px;border-right:1px solid var(--hair2);position:relative;transition:background var(--t-hover)}
+.hero-strip article:last-child{border-right:none}
+.hero-strip article:hover{background:rgba(255,255,255,.025)}
+.hero-strip article::before{content:"";position:absolute;top:-1px;left:0;height:2px;width:0;background:var(--lime);transition:width .45s var(--ease)}
+.hero-strip article:hover::before{width:56px}
+.hero-strip .idx{font-family:var(--mono);font-size:12px;color:var(--grey)}
+.hero-strip .plus-r{float:right;color:var(--grey2)}
+.hero-strip h3{font-size:19px;font-weight:600;margin:14px 0 8px;letter-spacing:-.01em}
+.hero-strip p{color:var(--grey);font-size:14px;line-height:1.55;max-width:30ch}
+
+/* sections */
+section.block{padding:clamp(80px,11vw,150px) clamp(20px,4vw,56px);position:relative}
+.sec-head{margin-bottom:clamp(40px,6vw,72px)}
+.sec-head .eyebrow{margin-bottom:20px;display:block}
+h2.section{font-size:clamp(40px,6.4vw,92px);line-height:.96;font-weight:800;letter-spacing:-.03em;text-transform:uppercase;max-width:14ch}
+h2.section .serif-i{font-size:1.05em}
+.manifesto p.big{font-size:clamp(26px,3.6vw,46px);line-height:1.22;font-weight:500;letter-spacing:-.02em;max-width:26ch}
+.manifesto p.big .dim{color:var(--grey2)}
+.principles{margin-top:64px;border-top:1px solid var(--hair)}
+.principles>div{display:grid;grid-template-columns:90px 1fr 1.2fr;gap:24px;padding:26px 0;border-bottom:1px solid var(--hair2);align-items:baseline}
+.principles .n{font-family:var(--mono);font-size:12px;color:var(--lime)}
+.principles h3{font-size:22px;font-weight:600}
+.principles p{color:var(--grey);line-height:1.6;font-size:15px}
+
+/* expanding accordion */
+.expand{display:flex;gap:10px;min-height:460px}
+.expand article{flex:1;border:1px solid var(--hair2);border-radius:var(--r-lg);background:var(--card);padding:28px;position:relative;overflow:hidden;cursor:pointer;transition:flex .65s var(--ease),background var(--t-hover);display:flex;flex-direction:column;text-align:left;min-width:0}
+.expand article:hover{background:var(--card2)}
+.expand article.open{flex:3.4;background:linear-gradient(160deg,#1a1a1a,#101010)}
+.expand .idx{font-family:var(--mono);font-size:12px;color:var(--grey)}
+.expand article.open .idx{color:var(--lime)}
+.expand h3{font-size:clamp(20px,2vw,28px);font-weight:700;letter-spacing:-.02em;margin-top:auto;white-space:nowrap}
+.expand .body{opacity:0;transform:translateY(14px);transition:opacity .45s var(--ease) .12s,transform .45s var(--ease) .12s;max-width:44ch}
+.expand article.open .body{opacity:1;transform:none}
+.expand .body p{color:var(--body);line-height:1.65;margin:14px 0 20px;font-size:15px}
+.expand .tags{display:flex;gap:8px;flex-wrap:wrap}
+.expand .glyph{position:absolute;right:18px;top:64px;font-family:var(--serif);font-style:italic;font-size:120px;line-height:1;color:rgba(255,255,255,.05);pointer-events:none}
+
+/* steps */
+.steps{border-top:1px solid var(--hair)}
+.steps>div{display:grid;grid-template-columns:120px 1fr 1.3fr auto;gap:28px;align-items:center;padding:34px 0;border-bottom:1px solid var(--hair2);transition:padding-left var(--t-hover) var(--ease)}
+.steps>div:hover{padding-left:14px}
+.steps .n{font-size:clamp(34px,4vw,56px);font-weight:800;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35)}
+.steps h3{font-size:24px;font-weight:600}
+.steps p{color:var(--grey);line-height:1.6}
+.steps .arr{width:48px;height:48px;border:1px solid var(--hair);border-radius:50%;display:grid;place-items:center;transition:background var(--t-hover),color var(--t-hover),transform var(--t-hover)}
+.steps>div:hover .arr{background:var(--lime);color:#0a0a0a;transform:rotate(45deg)}
+
+/* marquee */
+.marquee-wrap{padding:30px 0 70px;overflow:hidden}
+.marquee{background:var(--lime);color:#0a0a0a;transform:rotate(-1.6deg) scale(1.03);overflow:hidden;padding:16px 0}
+.marquee-track{display:flex;width:max-content;animation:marq 26s linear infinite;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:17px;white-space:nowrap}
+.marquee-track span{padding:0 22px}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* faq + cta + footer */
+.faq{border-top:1px solid var(--hair)}
+.faq-item{border-bottom:1px solid var(--hair2)}
+.faq-item>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:24px;text-align:left;padding:28px 0;font-size:clamp(19px,2.4vw,27px);font-weight:600;letter-spacing:-.01em;min-height:44px}
+.faq-item .pm{flex:none;width:44px;height:44px;border:1px solid var(--hair);border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:400;transition:transform .4s var(--ease),background var(--t-hover),color var(--t-hover)}
+.faq-item.open .pm{transform:rotate(45deg);background:var(--lime);color:#0a0a0a}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .5s var(--ease)}
+.faq-a p{color:var(--grey);line-height:1.7;max-width:68ch;padding:0 0 30px;font-size:16px}
+.cta-block h2{font-size:clamp(52px,9.5vw,148px)}
+footer{border-top:1px solid var(--hair);padding:70px clamp(20px,4vw,56px) 130px;position:relative;overflow:hidden}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px;margin-bottom:80px}
+.foot-grid h4{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--grey2);margin-bottom:18px;font-weight:500}
+.foot-grid a{display:block;color:var(--body);padding:7px 0;font-size:15px;transition:color var(--t-hover)}
+.foot-grid a:hover{color:var(--lime)}
+.foot-word{font-size:clamp(64px,13.5vw,212px);font-weight:800;letter-spacing:-.04em;line-height:.85;text-transform:uppercase;white-space:nowrap}
+.foot-word .stop{color:var(--lime)}
+.foot-legal{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:44px;padding-top:24px;border-top:1px solid var(--hair2)}
+</style>
+</head>
+<body>
+<style>
+/* ---------- app views (Operate mode: same system, clearer) ---------- */
+.app{max-width:1240px;margin:0 auto;padding:0 clamp(18px,3.5vw,44px) 140px}
+.app-nav{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 0;border-bottom:1px solid var(--hair2);position:sticky;top:0;background:rgba(10,10,10,.86);backdrop-filter:blur(12px);z-index:50}
+.app-nav .links{display:flex;gap:6px;flex-wrap:wrap}
+.app-nav .links button{min-height:44px;padding:0 16px;border-radius:var(--r-pill);font-size:14px;color:var(--grey);transition:color var(--t-hover),background var(--t-hover)}
+.app-nav .links button:hover{color:var(--ink)}
+.app-nav .links button[aria-current="page"]{background:rgba(255,255,255,.08);color:var(--ink);font-weight:600}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(140deg,#2a2a2a,#161616);border:1px solid var(--hair);display:grid;place-items:center;font-weight:700;font-size:14px}
+.app-head{padding:52px 0 34px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.app-head h2{font-size:clamp(36px,5vw,64px);font-weight:800;letter-spacing:-.03em;line-height:1;text-transform:uppercase}
+.app-head h2 .serif-i{font-size:1.05em}
+.app-head p{color:var(--grey);margin-top:14px;max-width:56ch;line-height:1.6}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+.span2{grid-column:span 2}
+.kpi{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.kpi small{font-size:18px;color:var(--grey);font-weight:500}
+.rowline{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px 0;border-bottom:1px solid var(--hair2)}
+.rowline:last-child{border-bottom:none}
+.rowline b{font-weight:600;font-size:15px}
+.rowline span{color:var(--grey);font-size:13px}
+.skill{margin:16px 0}
+.skill .top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}
+.skill .top span{color:var(--grey);font-family:var(--mono);font-size:12px}
+.ring-wrap{display:flex;align-items:center;gap:24px}
+.ring{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .track{stroke:rgba(255,255,255,.09)}
+.ring .val{stroke:var(--lime);stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset 1.3s var(--ease) .2s}
+.view.active .ring .val{stroke-dashoffset:var(--off)}
+.chart{display:flex;align-items:flex-end;gap:10px;height:130px;margin-top:22px}
+.chart i{flex:1;background:rgba(255,255,255,.14);border-radius:8px 8px 3px 3px;height:0;transition:height 1s var(--ease)}
+.chart i.hot{background:var(--lime)}
+.view.active .chart i{height:var(--h)}
+.chart-labels{display:flex;gap:10px;margin-top:10px}
+.chart-labels span{flex:1;text-align:center;font-family:var(--mono);font-size:10px;color:var(--grey2);text-transform:uppercase}
+.next-step{background:linear-gradient(150deg,#1c1c1c,#111);border:1px solid rgba(200,243,29,.25)}
+.next-step h3{font-size:26px;margin:12px 0 8px}
+.tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:5px 10px;border-radius:var(--r-pill);border:1px solid var(--hair);color:var(--grey)}
+.tag.lime-tag{color:#0a0a0a;background:var(--lime);border-color:var(--lime);font-weight:600}
+
+/* mentor */
+.mentor-layout{display:grid;grid-template-columns:1fr 320px;gap:14px;align-items:start}
+.chat{padding:0;overflow:hidden}
+.chat-head{display:flex;justify-content:space-between;align-items:center;padding:20px 26px;border-bottom:1px solid var(--hair2)}
+.online{display:inline-flex;align-items:center;gap:8px;color:var(--grey);font-size:13px}
+.online::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lime)}
+.msgs{padding:26px;display:flex;flex-direction:column;gap:16px;min-height:340px}
+.msg{max-width:78%;padding:16px 20px;border-radius:20px;line-height:1.6;font-size:15px}
+.msg.ai{background:var(--card2);border:1px solid var(--hair2);border-bottom-left-radius:6px;align-self:flex-start;color:var(--body)}
+.msg.me{background:var(--lime);color:#0a0a0a;border-bottom-right-radius:6px;align-self:flex-end;font-weight:500}
+.msg .who{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px;opacity:.65}
+.prompts{display:flex;gap:8px;flex-wrap:wrap;padding:0 26px 18px}
+.composer{display:flex;gap:10px;padding:18px;border-top:1px solid var(--hair2)}
+.composer input{flex:1;background:#0e0e0e;border:1px solid var(--hair);border-radius:var(--r-pill);padding:0 22px;min-height:52px;color:var(--ink);font-family:inherit;font-size:15px}
+.composer input::placeholder{color:var(--grey2)}
+.send{width:52px;height:52px;flex:none;border-radius:50%;background:var(--lime);color:#0a0a0a;font-size:19px;display:grid;place-items:center;transition:transform var(--t-hover) var(--ease)}
+.send:hover{transform:translateY(-2px) rotate(8deg)}
+.quota-num{font-size:40px;font-weight:800;letter-spacing:-.02em}
+
+/* colleges */
+.searchbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.searchbar input{flex:1;min-width:240px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-pill);padding:0 24px;min-height:54px;color:var(--ink);font-family:inherit;font-size:15px}
+.filter-chip[aria-pressed="true"]{background:var(--ink);color:#0a0a0a;border-color:var(--ink);font-weight:600}
+.college h3{font-size:22px;margin:14px 0 4px}
+.fact{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--hair2);font-size:14px}
+.fact span{color:var(--grey)} .fact b{font-weight:500;text-align:right}
+.unverified{color:#e8c476;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.compare-bar{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.check{display:inline-flex;align-items:center;gap:9px;font-size:14px;color:var(--body);cursor:pointer;min-height:44px}
+.check input{width:20px;height:20px;accent-color:var(--lime)}
+
+/* interview + resume */
+.mode-card{text-align:left;width:100%;transition:border-color var(--t-hover),transform var(--t-hover) var(--ease)}
+.mode-card:hover{border-color:rgba(200,243,29,.5);transform:translateY(-3px)}
+.mode-card .glyph{font-family:var(--serif);font-style:italic;font-size:44px;color:var(--lime);line-height:1}
+.wave{display:flex;align-items:center;gap:4px;height:64px;margin:20px 0}
+.wave i{flex:1;background:rgba(255,255,255,.2);border-radius:99px;height:var(--h);transition:background var(--t-hover)}
+.wave i.on{background:var(--lime)}
+.upload{border:1.5px dashed rgba(255,255,255,.25);border-radius:var(--r-lg);padding:52px 30px;text-align:center;transition:border-color var(--t-hover),background var(--t-hover);width:100%}
+.upload:hover{border-color:var(--lime);background:var(--lime-dim)}
+.upload .big{font-size:24px;font-weight:700;margin:14px 0 8px}
+
+/* mobile */
+.phone-stage{display:flex;justify-content:center;padding:56px 0 20px}
+.phone{width:min(380px,92vw);border:1px solid var(--hair);border-radius:48px;padding:14px;background:#050505;box-shadow:0 40px 90px rgba(0,0,0,.6)}
+.phone-screen{background:var(--bg2);border-radius:36px;overflow:hidden;min-height:720px;display:flex;flex-direction:column;position:relative}
+.phone-body{padding:26px 22px 100px;flex:1}
+.phone h3{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.05;text-transform:uppercase}
+.phone-nav{position:absolute;left:14px;right:14px;bottom:14px;background:rgba(20,20,20,.92);backdrop-filter:blur(10px);border:1px solid var(--hair);border-radius:var(--r-pill);display:flex;padding:5px}
+.phone-nav button{flex:1;min-height:48px;border-radius:var(--r-pill);font-size:12px;color:var(--grey);font-weight:500}
+.phone-nav button[aria-current="page"]{background:var(--lime);color:#0a0a0a;font-weight:700}
+
+/* responsive */
+@media(max-width:980px){
+  .nav-links{display:none}
+  .chrome{opacity:.45;right:-6%;top:24%}
+  .hero-strip{grid-template-columns:1fr 1fr}
+  .hero-strip article{border-bottom:1px solid var(--hair2)}
+  .expand{flex-direction:column;min-height:0}
+  .expand article{min-height:120px}
+  .expand article.open{min-height:320px}
+  .expand h3{white-space:normal}
+  .g3,.g2{grid-template-columns:1fr}
+  .span2{grid-column:auto}
+  .mentor-layout{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .principles>div{grid-template-columns:56px 1fr}
+  .principles p{grid-column:2}
+  .steps>div{grid-template-columns:64px 1fr auto}
+  .steps p{grid-column:2}
+}
+@media(max-width:560px){
+  .frame{margin:6px;border-radius:20px}
+  .hero-strip{grid-template-columns:1fr}
+  .cities{display:none}
+  .switcher .sw-label{display:none}
+  .msg{max-width:92%}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .rv{opacity:1;transform:none}
+  .marquee-track{animation:none}
+  .chrome svg{animation:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="switcher" aria-label="Prototype views">
+  <span class="sw-label">Prototype</span>
+  <button data-go="landing" aria-pressed="true">Landing</button>
+  <button data-go="dashboard" aria-pressed="false">Dashboard</button>
+  <button data-go="mentor" aria-pressed="false">AI Mentor</button>
+  <button data-go="colleges" aria-pressed="false">Colleges</button>
+  <button data-go="interview" aria-pressed="false">Interviews</button>
+  <button data-go="resume" aria-pressed="false">Resume</button>
+  <button data-go="mobile" aria-pressed="false">Mobile</button>
+</nav>
+
+<!-- ================= LANDING ================= -->
+<main class="view active" id="view-landing">
+<div class="frame">
+  <span class="plus" style="left:22px;top:120px">+</span>
+  <span class="plus" style="right:22px;top:120px">+</span>
+  <span class="plus" style="left:22px;top:52%">+</span>
+  <span class="plus" style="right:22px;bottom:180px">+</span>
+
+  <header class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="#" onclick="return false">NEXUS AI<span class="stop">.</span><small>AI career platform<br>for Indian students</small></a>
+      <div class="nav-links">
+        <a href="#features">Platform</a><a href="#how">For Students</a>
+        <button data-go="colleges" style="font-size:15px;color:var(--body);padding:12px 2px">Colleges</button>
+        <a href="#faq">About</a>
+      </div>
+      <div class="nav-cta">
+        <button data-go="dashboard" style="font-size:15px;padding:12px 2px">Sign in</button>
+        <button class="btn-ghost" data-go="dashboard"><span class="roll"><span>Start free</span><span>Start free</span></span><span aria-hidden="true">↗</span></button>
+      </div>
+    </nav>
+
+    <div class="chrome" aria-hidden="true" title="Stand-in for R3F chrome hero object">
+      <svg viewBox="0 0 440 350" fill="none">
+        <defs>
+          <linearGradient id="chr1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fdfdfd"/><stop offset=".28" stop-color="#8b8f8c"/>
+            <stop offset=".5" stop-color="#e9ebe8"/><stop offset=".72" stop-color="#4a4d4a"/>
+            <stop offset=".9" stop-color="#c8f31d" stop-opacity=".85"/><stop offset="1" stop-color="#f4f6f2"/>
+          </linearGradient>
+          <linearGradient id="chr2" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e8eae6"/><stop offset=".35" stop-color="#5c605c"/>
+            <stop offset=".58" stop-color="#ffffff"/><stop offset=".8" stop-color="#333633"/>
+            <stop offset="1" stop-color="#b9bdb8"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="215" cy="185" rx="185" ry="92" stroke="url(#chr1)" stroke-width="34" transform="rotate(-14 215 185)"/>
+        <ellipse cx="235" cy="165" rx="128" ry="118" stroke="url(#chr2)" stroke-width="30" transform="rotate(24 235 165)"/>
+        <ellipse cx="215" cy="185" rx="185" ry="92" stroke="rgba(255,255,255,.55)" stroke-width="3" transform="rotate(-14 215 185)"/>
+      </svg>
+    </div>
+
+    <div class="hero-main">
+      <div class="hero-eyebrow rv in">
+        <span class="eyebrow"><span class="dot">●</span>&nbsp; AI career platform — for Indian college students</span>
+        <span class="rule" aria-hidden="true"></span>
+      </div>
+      <h1 class="display rv in" style="--d:90ms">Student to<br><span class="serif-i">Hired</span><span class="stop">.</span></h1>
+      <div class="hero-sub rv in" style="--d:200ms">
+        <div>
+          <p>A calm, AI-led path from classroom to first offer — resumes, skills and interviews, built for students at Indian colleges.</p>
+          <div style="display:flex;gap:14px;margin-top:30px;flex-wrap:wrap;align-items:center">
+            <button class="btn" data-go="dashboard"><span class="roll"><span>Start your journey</span><span>Start your journey</span></span><span class="chip" aria-hidden="true">↗</span></button>
+            <span class="hero-note">No noise.<br>Just direction.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-corners">
+      <span class="meta">Nexus—AI / 2026 · Est. for the batch of 2026</span>
+      <span class="cities" aria-hidden="true">Bengaluru — Delhi — Pune — Hyderabad</span>
+      <span class="meta">Scroll to explore ↓</span>
+    </div>
+
+    <div class="hero-strip">
+      <article><span class="idx">/01</span><span class="plus-r">+</span><h3>AI Resume Studio</h3><p>Tailored resumes and profiles that speak to real roles.</p></article>
+      <article><span class="idx">/02</span><span class="plus-r">+</span><h3>Smart Skill Path</h3><p>A focused roadmap from where you are to where you need to be.</p></article>
+      <article><span class="idx">/03</span><span class="plus-r">+</span><h3>Mock Interviews</h3><p>Practice with AI, review feedback and walk in prepared.</p></article>
+      <article><span class="idx">/04</span><span class="plus-r">+</span><h3>Internship Match</h3><p>Get matched to opportunities that fit your skills and city.</p></article>
+    </div>
+  </header>
+</div>
+
+<div class="frame" style="margin-top:0">
+  <section class="block manifesto">
+    <span class="eyebrow rv"><span class="dot">●</span>&nbsp; The idea</span>
+    <p class="big rv" style="--d:100ms;margin-top:28px">College teaches you subjects. <span class="dim">Nobody teaches you the route from a semester timetable to an offer letter.</span> NEXUS AI is that <span class="serif-i">route</span><span class="lime">.</span></p>
+    <div class="principles">
+      <div class="rv"><span class="n">/01</span><h3>Honest data</h3><p>College facts carry a source and a verification date — or they are marked “Not verified yet”. Nothing is invented to look impressive.</p></div>
+      <div class="rv" style="--d:80ms"><span class="n">/02</span><h3>AI with a label</h3><p>Scores are AI-assessed estimates, guidance is AI-generated, and your daily usage is metered in the open. You always know what the machine did.</p></div>
+      <div class="rv" style="--d:160ms"><span class="n">/03</span><h3>Built for Bharat</h3><p>B.Tech, diploma, BCA, B.Sc — semester-wise plans, INR, IST, and placement-season timing that matches Indian campuses.</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="features" style="padding-top:20px">
+    <div class="sec-head">
+      <span class="eyebrow rv"><span class="dot">●</span>&nbsp; What the AI does</span>
+      <h2 class="section rv" style="--d:80ms">Four tools. One <span class="serif-i">direction</span><span class="lime">.</span></h2>
+    </div>
+    <div class="expand" id="expand" role="tablist" aria-label="Platform features">
+      <article class="open" tabindex="0" role="tab" aria-selected="true">
+        <span class="glyph" aria-hidden="true">R</span><span class="idx">/01</span>
+        <h3>AI Resume Studio</h3>
+        <div class="body"><p>Upload your resume and get an AI-assessed readiness score, skill-gap analysis against the roles you want, and concrete rewrite suggestions — section by section, not generic advice.</p>
+        <div class="tags"><span class="pill-chip">ATS readiness</span><span class="pill-chip">Skill gaps</span><span class="pill-chip">Rewrite help</span></div></div>
+      </article>
+      <article tabindex="0" role="tab" aria-selected="false">
+        <span class="glyph" aria-hidden="true">S</span><span class="idx">/02</span>
+        <h3>Smart Skill Path</h3>
+        <div class="body"><p>Tell NEXUS your branch, year and target role. It builds a semester-wise roadmap — what to learn, in what order, at a pace that fits your timetable.</p>
+        <div class="tags"><span class="pill-chip">Semester-wise</span><span class="pill-chip">Weekly pace</span><span class="pill-chip">Progress tracking</span></div></div>
+      </article>
+      <article tabindex="0" role="tab" aria-selected="false">
+        <span class="glyph" aria-hidden="true">M</span><span class="idx">/03</span>
+        <h3>Mock Interviews</h3>
+        <div class="body"><p>Technical, HR and coding-approach practice with structured AI feedback on clarity, structure and confidence. Coding rounds review your approach — no code execution, stated upfront.</p>
+        <div class="tags"><span class="pill-chip">Technical</span><span class="pill-chip">HR rounds</span><span class="pill-chip">AI feedback</span></div></div>
+      </article>
+      <article tabindex="0" role="tab" aria-selected="false">
+        <span class="glyph" aria-hidden="true">I</span><span class="idx">/04</span>
+        <h3>College Research</h3>
+        <div class="body"><p>Compare colleges on fees, courses and outcomes with source-attributed, dated facts. If a number is not verified, the card says so — plainly.</p>
+        <div class="tags"><span class="pill-chip">Compare</span><span class="pill-chip">Sourced facts</span><span class="pill-chip">Eligibility check</span></div></div>
+      </article>
+    </div>
+    <p class="meta rv" style="margin-top:18px">Hover or tap a panel to expand · Sample interface</p>
+  </section>
+
+  <section class="block" id="how" style="padding-top:20px">
+    <div class="sec-head">
+      <span class="eyebrow rv"><span class="dot">●</span>&nbsp; How it works</span>
+      <h2 class="section rv" style="--d:80ms">From profile to <span class="serif-i">offer</span><span class="lime">.</span></h2>
+    </div>
+    <div class="steps">
+      <div class="rv"><span class="n">01</span><h3>Tell us where you stand</h3><p>Degree, branch, college, graduation year, skills and goals — a two-minute onboarding that shapes everything after it.</p><span class="arr" aria-hidden="true">↗</span></div>
+      <div class="rv" style="--d:70ms"><span class="n">02</span><h3>Get your roadmap</h3><p>The AI mentor turns your profile into a semester-wise skill path with a weekly pace you can actually keep.</p><span class="arr" aria-hidden="true">↗</span></div>
+      <div class="rv" style="--d:140ms"><span class="n">03</span><h3>Practice like it counts</h3><p>Mock interviews and resume reviews with labelled AI feedback, tracked against your roadmap milestones.</p><span class="arr" aria-hidden="true">↗</span></div>
+      <div class="rv" style="--d:210ms"><span class="n">04</span><h3>Walk in prepared</h3><p>College and internship decisions backed by sourced data — and a record of progress you can show, not just claim.</p><span class="arr" aria-hidden="true">↗</span></div>
+    </div>
+  </section>
+
+  <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee"><div class="marquee-track" id="marqueeTrack"></div></div>
+  </div>
+
+  <section class="block" id="faq" style="padding-top:20px">
+    <div class="sec-head">
+      <span class="eyebrow rv"><span class="dot">●</span>&nbsp; Questions</span>
+      <h2 class="section rv" style="--d:80ms">Asked, <span class="serif-i">answered</span><span class="lime">.</span></h2>
+    </div>
+    <div class="faq">
+      <div class="faq-item"><button aria-expanded="false">Is NEXUS AI free for students?<span class="pm" aria-hidden="true">+</span></button>
+        <div class="faq-a"><p>The platform is designed to start free, with a daily AI usage quota shown openly in the app. AI features are metered per user so costs stay predictable — you will always see how much you have used today (IST) before you hit a limit.</p></div></div>
+      <div class="faq-item"><button aria-expanded="false">Where does the college data come from?<span class="pm" aria-hidden="true">+</span></button>
+        <div class="faq-a"><p>Every factual college statistic carries a source and a last-verified date. If we cannot verify a fee, ranking or placement figure, the card marks it “Not verified yet” instead of guessing. No invented numbers, ever.</p></div></div>
+      <div class="faq-item"><button aria-expanded="false">Are the AI scores real?<span class="pm" aria-hidden="true">+</span></button>
+        <div class="faq-a"><p>Scores are AI-assessed estimates to guide your preparation — useful for tracking progress, not objective measurements. They are labelled that way everywhere they appear.</p></div></div>
+      <div class="faq-item"><button aria-expanded="false">Who is it built for?<span class="pm" aria-hidden="true">+</span></button>
+        <div class="faq-a"><p>B.Tech and diploma students, engineering graduates, AI/ML and Computer Science students, and freshers preparing for their first role — with Indian education terminology, INR and Asia/Kolkata time throughout.</p></div></div>
+    </div>
+  </section>
+
+  <section class="block cta-block" style="padding-top:20px">
+    <span class="eyebrow rv"><span class="dot">●</span>&nbsp; Begin</span>
+    <h2 class="section rv" style="--d:80ms;margin:22px 0 36px">Your first offer starts <span class="serif-i">here</span><span class="lime">.</span></h2>
+    <button class="btn rv" style="--d:160ms" data-go="dashboard"><span class="roll"><span>Start your journey</span><span>Start your journey</span></span><span class="chip" aria-hidden="true">↗</span></button>
+  </section>
+
+  <footer>
+    <div class="foot-grid">
+      <div><a class="logo" href="#" onclick="return false">NEXUS AI<span class="stop">.</span></a>
+        <p style="color:var(--grey);line-height:1.65;margin-top:20px;max-width:34ch;font-size:15px">An AI career platform for Indian college students. Resumes, roadmaps, interviews and honest college data.</p></div>
+      <div><h4>Platform</h4><a href="#features">AI Resume Studio</a><a href="#features">Smart Skill Path</a><a href="#features">Mock Interviews</a><a href="#features">College Research</a></div>
+      <div><h4>Students</h4><a href="#how">How it works</a><a href="#faq">Questions</a><button data-go="dashboard" style="display:block;color:var(--body);padding:7px 0;font-size:15px">Sign in</button><button data-go="dashboard" style="display:block;color:var(--body);padding:7px 0;font-size:15px">Start free</button></div>
+      <div><h4>Prototype</h4><p style="color:var(--grey);line-height:1.65;font-size:14px">Phase 04 design prototype, Concept H. All data shown is sample data. No real statistics, testimonials or college facts.</p><span class="sample-chip" style="margin-top:16px">Sample data</span></div>
+    </div>
+    <div class="foot-word" aria-hidden="true">Nexus AI<span class="stop">.</span></div>
+    <div class="foot-legal">
+      <span class="meta">© 2026 Nexus AI · Prototype</span>
+      <span class="meta">India — Campus to career</span>
+      <span class="meta">No noise. Just direction.</span>
+    </div>
+  </footer>
+</div>
+</main>
+
+<!-- ================= APP SHELL TEMPLATE NOTE: nav repeated per view ================= -->
+<main class="view" id="view-dashboard"><div class="app">
+  <nav class="app-nav" aria-label="App">
+    <span class="logo" style="font-size:21px">NEXUS AI<span class="stop">.</span></span>
+    <div class="links">
+      <button data-go="dashboard" aria-current="page">Dashboard</button><button data-go="mentor">Mentor</button>
+      <button data-go="colleges">Colleges</button><button data-go="interview">Interviews</button><button data-go="resume">Resume</button>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center"><span class="sample-chip">Sample</span><span class="avatar" aria-label="Sample student profile">S</span></div>
+  </nav>
+  <div class="app-head">
+    <div><span class="eyebrow"><span class="dot">●</span>&nbsp; Student dashboard · Sample data</span>
+      <h2 style="margin-top:16px">Good evening, <span class="serif-i">Student</span><span class="lime">.</span></h2>
+      <p>B.Tech CSE · Semester 5 · Target: SDE intern. Everything below is sample data for design review.</p></div>
+    <button class="btn" data-go="mentor"><span class="roll"><span>Ask your mentor</span><span>Ask your mentor</span></span><span class="chip" aria-hidden="true">↗</span></button>
+  </div>
+  <div class="grid g3">
+    <article class="card next-step span2">
+      <span class="tag lime-tag">Next step</span>
+      <h3>Finish: Arrays &amp; two-pointer patterns</h3>
+      <p>Your roadmap suggests two focused sessions this week before starting project work. Sample recommendation from the AI mentor.</p>
+      <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap">
+        <button class="btn" style="min-height:50px" data-go="mentor"><span class="roll"><span>Open plan</span><span>Open plan</span></span><span class="chip" aria-hidden="true">↗</span></button>
+        <button class="btn-ghost" data-go="interview">Practice instead</button>
+      </div>
+    </article>
+    <article class="card">
+      <span class="eyebrow">Roadmap progress</span>
+      <div class="ring-wrap" style="margin-top:20px">
+        <svg class="ring" width="118" height="118" viewBox="0 0 118 118" role="img" aria-label="Sample roadmap progress 58 percent">
+          <circle class="track" cx="59" cy="59" r="52"></circle>
+          <circle class="val" cx="59" cy="59" r="52" style="--off:137"></circle>
+        </svg>
+        <div><div class="kpi">58<small>%</small></div><p style="margin-top:8px">Sample progress through Semester 5 milestones.</p></div>
+      </div>
+    </article>
+    <article class="card">
+      <span class="eyebrow">Study this week · Sample</span>
+      <div class="chart" aria-hidden="true">
+        <i style="--h:38%"></i><i style="--h:55%"></i><i style="--h:44%"></i><i class="hot" style="--h:82%"></i><i style="--h:64%"></i><i style="--h:92%"></i><i style="--h:30%"></i>
+      </div>
+      <div class="chart-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <p style="margin-top:16px">Learning tracker sample. Hours are illustrative only.</p>
+    </article>
+    <article class="card span2">
+      <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center">
+        <span class="eyebrow">Skill readiness</span><span class="tag">AI-assessed estimate · Sample</span>
+      </div>
+      <div class="skill"><div class="top"><b>Data structures</b><span>72 / 100</span></div><div class="bar"><i style="--w:72%"></i></div></div>
+      <div class="skill"><div class="top"><b>Web development</b><span>64 / 100</span></div><div class="bar"><i style="--w:64%"></i></div></div>
+      <div class="skill"><div class="top"><b>Communication</b><span>81 / 100</span></div><div class="bar"><i style="--w:81%"></i></div></div>
+      <p>Estimates guide preparation; they are not objective measurements.</p>
+    </article>
+    <article class="card">
+      <span class="eyebrow">Coming up · Sample</span>
+      <div style="margin-top:10px">
+        <div class="rowline"><div><b>Mock interview — HR round</b><br><span>Sample schedule</span></div><span class="tag">Practice</span></div>
+        <div class="rowline"><div><b>Resume review</b><br><span>After project milestone</span></div><span class="tag">Queued</span></div>
+        <div class="rowline"><div><b>College shortlist check</b><br><span>Verify sources before applying</span></div><span class="tag">Review</span></div>
+      </div>
+    </article>
+    <article class="card span2">
+      <span class="eyebrow">Mentor recommendations · Sample</span>
+      <div style="margin-top:10px">
+        <div class="rowline"><div><b>Add one portfolio project</b><br><span>AI-generated suggestion based on your sample profile</span></div><button class="btn-ghost" data-go="mentor">Discuss</button></div>
+        <div class="rowline"><div><b>Revise resume project bullets</b><br><span>AI-generated suggestion · Sample</span></div><button class="btn-ghost" data-go="resume">Open resume</button></div>
+      </div>
+    </article>
+  </div>
+</div></main>
+
+<main class="view" id="view-mentor"><div class="app">
+  <nav class="app-nav" aria-label="App">
+    <span class="logo" style="font-size:21px">NEXUS AI<span class="stop">.</span></span>
+    <div class="links">
+      <button data-go="dashboard">Dashboard</button><button data-go="mentor" aria-current="page">Mentor</button>
+      <button data-go="colleges">Colleges</button><button data-go="interview">Interviews</button><button data-go="resume">Resume</button>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center"><span class="sample-chip">Sample</span><span class="avatar" aria-label="Sample student profile">S</span></div>
+  </nav>
+  <div class="app-head">
+    <div><span class="eyebrow"><span class="dot">●</span>&nbsp; AI career mentor</span>
+      <h2 style="margin-top:16px">Ask. Plan. <span class="serif-i">Move</span><span class="lime">.</span></h2>
+      <p>AI-generated guidance, labelled as such. Demo replies below are canned sample text — no live AI is connected in this prototype.</p></div>
+  </div>
+  <div class="mentor-layout">
+    <article class="card chat">
+      <div class="chat-head"><b style="font-size:17px">NEXUS Mentor</b><span class="online">Online · Sample</span></div>
+      <div class="msgs" id="msgs" aria-live="polite">
+        <div class="msg ai"><span class="who">AI mentor · Sample</span>You are in Semester 5 targeting SDE internships. Based on your sample profile, the highest-leverage move this week is finishing array patterns, then starting one portfolio project.</div>
+        <div class="msg me">Can you make me a 4-week plan?</div>
+        <div class="msg ai"><span class="who">AI mentor · Sample</span>Here is a sample outline: Week 1 — DSA patterns. Week 2 — project build. Week 3 — resume polish. Week 4 — mock interviews. Want me to adjust the weekly pace?</div>
+      </div>
+      <div class="prompts">
+        <button class="pill-chip prompt-chip">Make my 4-week plan</button>
+        <button class="pill-chip prompt-chip">Explain like I'm in 3rd year</button>
+        <button class="pill-chip prompt-chip">What should I learn next?</button>
+      </div>
+      <form class="composer" id="composer">
+        <label class="meta" for="mentorInput" style="position:absolute;left:-9999px">Message your mentor</label>
+        <input id="mentorInput" type="text" placeholder="Ask anything about your career…" autocomplete="off">
+        <button class="send" type="submit" aria-label="Send message">↑</button>
+      </form>
+    </article>
+    <div class="grid" style="gap:14px">
+      <article class="card">
+        <span class="eyebrow">Today's AI usage · Sample</span>
+        <div class="quota-num" style="margin:16px 0 6px"><span id="quotaLeft">7</span><span style="color:var(--grey);font-size:20px"> / 10 mentor messages left</span></div>
+        <div class="bar" style="margin:14px 0"><i id="quotaBar" style="--w:70%"></i></div>
+        <p>Quota resets at midnight IST. Usage is metered per user and shown before you hit a limit. Sample numbers.</p>
+      </article>
+      <article class="card">
+        <span class="eyebrow">How to read this</span>
+        <p style="margin-top:14px">Mentor replies are <b style="color:var(--body)">AI-generated</b>. Scores are <b style="color:var(--body)">AI-assessed estimates</b>. Always verify college and job facts against their listed sources.</p>
+      </article>
+    </div>
+  </div>
+</div></main>
+
+<main class="view" id="view-colleges"><div class="app">
+  <nav class="app-nav" aria-label="App">
+    <span class="logo" style="font-size:21px">NEXUS AI<span class="stop">.</span></span>
+    <div class="links">
+      <button data-go="dashboard">Dashboard</button><button data-go="mentor">Mentor</button>
+      <button data-go="colleges" aria-current="page">Colleges</button><button data-go="interview">Interviews</button><button data-go="resume">Resume</button>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center"><span class="sample-chip">Sample</span><span class="avatar" aria-label="Sample student profile">S</span></div>
+  </nav>
+  <div class="app-head">
+    <div><span class="eyebrow"><span class="dot">●</span>&nbsp; College research</span>
+      <h2 style="margin-top:16px">Facts, <span class="serif-i">sourced</span><span class="lime">.</span></h2>
+      <p>Prototype cards use placeholder names. In production every fee, ranking and placement figure carries a source and last-verified date — anything unverified is marked plainly, never invented.</p></div>
+    <span class="sample-chip">Placeholder data</span>
+  </div>
+  <div class="searchbar">
+    <input id="collegeSearch" type="search" placeholder="Search sample colleges or cities…" aria-label="Search sample colleges">
+    <button class="pill-chip filter-chip" data-filter="all" aria-pressed="true">All</button>
+    <button class="pill-chip filter-chip" data-filter="btech" aria-pressed="false">B.Tech</button>
+    <button class="pill-chip filter-chip" data-filter="diploma" aria-pressed="false">Diploma</button>
+  </div>
+  <div class="grid g3" id="collegeGrid"></div>
+  <article class="card compare-bar">
+    <div><b style="font-size:17px">Compare tray</b><p id="compareText" style="margin-top:5px">Select up to 3 sample colleges to compare. Comparison uses verified fields only.</p></div>
+    <button class="btn-ghost" id="compareBtn" disabled style="opacity:.45">Compare selected</button>
+  </article>
+  <article class="card" style="margin-top:14px">
+    <span class="eyebrow">Eligibility checker · Sample</span>
+    <h3 style="margin:14px 0 8px">Check before you apply</h3>
+    <p>In the real product this checks your marks, category and entrance scores against each college's published criteria, with the source linked. This prototype shows the layout only — no eligibility result is calculated.</p>
+  </article>
+</div></main>
+
+<main class="view" id="view-interview"><div class="app">
+  <nav class="app-nav" aria-label="App">
+    <span class="logo" style="font-size:21px">NEXUS AI<span class="stop">.</span></span>
+    <div class="links">
+      <button data-go="dashboard">Dashboard</button><button data-go="mentor">Mentor</button>
+      <button data-go="colleges">Colleges</button><button data-go="interview" aria-current="page">Interviews</button><button data-go="resume">Resume</button>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center"><span class="sample-chip">Sample</span><span class="avatar" aria-label="Sample student profile">S</span></div>
+  </nav>
+  <div class="app-head">
+    <div><span class="eyebrow"><span class="dot">●</span>&nbsp; Interview hub</span>
+      <h2 style="margin-top:16px">Practice like it <span class="serif-i">counts</span><span class="lime">.</span></h2>
+      <p>Sample session layout. Feedback scores are AI-assessed estimates. Coding practice reviews your approach and code — it does not execute code, and says so upfront.</p></div>
+  </div>
+  <div class="grid g3">
+    <button class="card mode-card"><span class="glyph" aria-hidden="true">T</span><h3 style="margin:16px 0 8px">Technical</h3><p>DSA, core subjects and project deep-dives with structured AI feedback.</p><span class="tag" style="margin-top:18px">Sample mode</span></button>
+    <button class="card mode-card"><span class="glyph" aria-hidden="true">H</span><h3 style="margin:16px 0 8px">HR round</h3><p>“Tell me about yourself”, strengths, and why this company — rehearsed calmly.</p><span class="tag" style="margin-top:18px">Sample mode</span></button>
+    <button class="card mode-card"><span class="glyph" aria-hidden="true">C</span><h3 style="margin:16px 0 8px">Coding approach</h3><p>Explain your approach; AI reviews logic and complexity. No code execution in MVP.</p><span class="tag" style="margin-top:18px">AI review only</span></button>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <article class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+        <span class="eyebrow">Sample question</span><span class="online">AI interviewer · Sample</span>
+      </div>
+      <h3 style="font-size:26px;line-height:1.3;margin:20px 0 6px">“Tell me about a project where you faced a challenge — and how you solved it.”</h3>
+      <div class="wave" id="wave" aria-hidden="true"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="waveBtn" style="min-height:50px"><span class="roll"><span>Start sample answer</span><span>Start sample answer</span></span><span class="chip" aria-hidden="true">↗</span></button>
+        <button class="btn-ghost">Skip question</button>
+      </div>
+      <p style="margin-top:16px">Prototype only — microphone is not accessed.</p>
+    </article>
+    <article class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+        <span class="eyebrow">Sample feedback</span><span class="tag">AI-assessed estimate</span>
+      </div>
+      <div class="skill" style="margin-top:22px"><div class="top"><b>Clarity</b><span>Sample</span></div><div class="bar"><i style="--w:78%"></i></div></div>
+      <div class="skill"><div class="top"><b>Structure</b><span>Sample</span></div><div class="bar"><i style="--w:66%"></i></div></div>
+      <div class="skill"><div class="top"><b>Confidence</b><span>Sample</span></div><div class="bar"><i style="--w:72%"></i></div></div>
+      <p>Sample AI feedback would appear here: what worked, one thing to improve, and a stronger opening line to try next time.</p>
+    </article>
+  </div>
+</div></main>
+
+<main class="view" id="view-resume"><div class="app">
+  <nav class="app-nav" aria-label="App">
+    <span class="logo" style="font-size:21px">NEXUS AI<span class="stop">.</span></span>
+    <div class="links">
+      <button data-go="dashboard">Dashboard</button><button data-go="mentor">Mentor</button>
+      <button data-go="colleges">Colleges</button><button data-go="interview">Interviews</button><button data-go="resume" aria-current="page">Resume</button>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center"><span class="sample-chip">Sample</span><span class="avatar" aria-label="Sample student profile">S</span></div>
+  </nav>
+  <div class="app-head">
+    <div><span class="eyebrow"><span class="dot">●</span>&nbsp; Resume analyser</span>
+      <h2 style="margin-top:16px">Read like a <span class="serif-i">recruiter</span><span class="lime">.</span></h2>
+      <p>Sample analysis layout. In production: PDF only, 5 MB limit, private storage, short-lived signed links after an ownership check.</p></div>
+  </div>
+  <div class="grid g2">
+    <div class="grid" style="gap:14px;align-content:start">
+      <button class="upload" id="uploadBtn">
+        <span class="eyebrow"><span class="dot">●</span>&nbsp; PDF · Max 5 MB</span>
+        <div class="big">Drop your resume here</div>
+        <p style="color:var(--grey)">Prototype — clicking runs a sample analysis.<br>No file is uploaded or read.</p>
+        <span class="tag" id="uploadState" style="margin-top:20px">Waiting for sample run</span>
+      </button>
+      <article class="card">
+        <span class="eyebrow">Privacy, plainly</span>
+        <p style="margin-top:14px">Your resume stays in a private bucket under your account. Analysis results are yours; AI processing is metered against your daily quota and labelled AI-generated.</p>
+      </article>
+    </div>
+    <article class="card" id="resumeResult">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+        <span class="eyebrow">Sample result</span><span class="tag">AI-assessed estimate</span>
+      </div>
+      <div class="ring-wrap" style="margin:26px 0">
+        <svg class="ring" width="132" height="132" viewBox="0 0 118 118" role="img" aria-label="Sample resume readiness score">
+          <circle class="track" cx="59" cy="59" r="52"></circle>
+          <circle class="val" id="resumeRing" cx="59" cy="59" r="52" style="--off:326.7"></circle>
+        </svg>
+        <div><div class="kpi"><span id="resumeScore">—</span><small> / 100</small></div>
+        <p style="margin-top:8px" id="resumeVerdict">Run the sample analysis to see the result layout.</p></div>
+      </div>
+      <div class="skill"><div class="top"><b>Skills matched to target role</b><span>Sample</span></div><div class="bar"><i class="resume-bar" style="--w:0%"></i></div></div>
+      <div class="skill"><div class="top"><b>Project impact statements</b><span>Sample</span></div><div class="bar"><i class="resume-bar" style="--w:0%"></i></div></div>
+      <div class="skill"><div class="top"><b>Formatting &amp; ATS readability</b><span>Sample</span></div><div class="bar"><i class="resume-bar" style="--w:0%"></i></div></div>
+      <div id="resumeTips" style="margin-top:8px"></div>
+    </article>
+  </div>
+</div></main>
+
+<main class="view" id="view-mobile"><div class="app">
+  <nav class="app-nav" aria-label="App">
+    <span class="logo" style="font-size:21px">NEXUS AI<span class="stop">.</span></span>
+    <div class="links"><button data-go="dashboard">Dashboard</button><button data-go="mentor">Mentor</button><button data-go="mobile" aria-current="page">Mobile</button></div>
+    <span class="sample-chip">Sample</span>
+  </nav>
+  <div class="app-head" style="justify-content:center;text-align:center">
+    <div><span class="eyebrow"><span class="dot">●</span>&nbsp; Mobile dashboard</span>
+      <h2 style="margin-top:16px">Thumb-first<span class="lime">.</span></h2>
+      <p style="margin-inline:auto">Same system, one column, bottom navigation, next step first. Sample data.</p></div>
+  </div>
+  <div class="phone-stage">
+    <div class="phone"><div class="phone-screen">
+      <div class="phone-body">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="logo" style="font-size:19px">NEXUS AI<span class="stop">.</span></span><span class="avatar">S</span>
+        </div>
+        <p class="meta" style="margin:30px 0 10px">Semester 5 · Sample</p>
+        <h3>Good evening,<br><span class="serif-i" style="text-transform:none">Student</span><span class="lime">.</span></h3>
+        <article class="card next-step" style="margin-top:26px;padding:22px">
+          <span class="tag lime-tag">Next step</span>
+          <h3 style="font-size:21px;text-transform:none;letter-spacing:-.01em;margin:14px 0 8px">Arrays &amp; two-pointer patterns</h3>
+          <p>Two focused sessions this week. Sample plan.</p>
+          <button class="btn" data-go="mentor" style="margin-top:18px;min-height:50px;width:100%;justify-content:space-between;padding-left:22px"><span>Open plan</span><span class="chip" aria-hidden="true">↗</span></button>
+        </article>
+        <div class="grid g2" style="grid-template-columns:1fr 1fr;margin-top:12px">
+          <article class="card" style="padding:20px"><span class="eyebrow">Roadmap</span><div class="kpi" style="font-size:38px;margin-top:12px">58<small>%</small></div><p style="margin-top:6px">Sample progress</p></article>
+          <article class="card" style="padding:20px"><span class="eyebrow">AI quota</span><div class="kpi" style="font-size:38px;margin-top:12px">7<small>/10</small></div><p style="margin-top:6px">Left today · IST</p></article>
+        </div>
+        <article class="card" style="margin-top:12px;padding:22px">
+          <span class="eyebrow">Skill readiness · AI estimate</span>
+          <div class="skill"><div class="top"><b>Data structures</b><span>72</span></div><div class="bar"><i style="--w:72%"></i></div></div>
+          <div class="skill"><div class="top"><b>Communication</b><span>81</span></div><div class="bar"><i style="--w:81%"></i></div></div>
+        </article>
+      </div>
+      <nav class="phone-nav" aria-label="Mobile">
+        <button aria-current="page">Home</button><button data-go="mentor">Mentor</button>
+        <button data-go="interview">Practice</button><button data-go="colleges">Colleges</button>
+      </nav>
+    </div></div>
+  </div>
+</div></main>
+
+<script>
+(function(){
+  "use strict";
+  var views = ["landing","dashboard","mentor","colleges","interview","resume","mobile"];
+  function go(name){
+    if(views.indexOf(name) === -1) name = "landing";
+    views.forEach(function(v){
+      document.getElementById("view-" + v).classList.toggle("active", v === name);
+    });
+    document.querySelectorAll(".switcher button").forEach(function(b){
+      b.setAttribute("aria-pressed", b.dataset.go === name ? "true" : "false");
+    });
+    if(location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
+    window.scrollTo({top:0, behavior:"instant"});
+    observeReveals();
+  }
+  document.querySelectorAll("[data-go]").forEach(function(el){
+    el.addEventListener("click", function(){ go(el.dataset.go); });
+  });
+  window.addEventListener("hashchange", function(){ go(location.hash.slice(1) || "landing"); });
+
+  /* scroll reveals */
+  var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, {threshold:.12}) : null;
+  function observeReveals(){
+    document.querySelectorAll(".rv:not(.in)").forEach(function(el){
+      if(io) io.observe(el); else el.classList.add("in");
+    });
+  }
+  observeReveals();
+
+  /* marquee content (duplicated for seamless loop) */
+  var words = ["Resume","Skills","Interviews","Internships","Placements","Roadmaps","Mentor","Colleges"];
+  var seq = words.map(function(w){ return "<span>" + w + " &nbsp;—</span>"; }).join("");
+  document.getElementById("marqueeTrack").innerHTML = seq + seq;
+
+  /* expanding feature accordion */
+  var panels = Array.prototype.slice.call(document.querySelectorAll("#expand article"));
+  function openPanel(p){
+    panels.forEach(function(x){
+      var on = x === p;
+      x.classList.toggle("open", on);
+      x.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  }
+  panels.forEach(function(p){
+    p.addEventListener("mouseenter", function(){ openPanel(p); });
+    p.addEventListener("click", function(){ openPanel(p); });
+    p.addEventListener("focus", function(){ openPanel(p); });
+    p.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openPanel(p); }
+    });
+  });
+
+  /* FAQ accordion */
+  document.querySelectorAll(".faq-item").forEach(function(item){
+    var btn = item.querySelector("button"), body = item.querySelector(".faq-a");
+    btn.addEventListener("click", function(){
+      var open = item.classList.toggle("open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      body.style.maxHeight = open ? body.scrollHeight + "px" : "0px";
+    });
+  });
+
+  /* mentor demo chat + quota */
+  var quota = 7;
+  var msgs = document.getElementById("msgs");
+  function addMsg(text, who){
+    var d = document.createElement("div");
+    d.className = "msg " + (who === "me" ? "me" : "ai");
+    if(who !== "me"){
+      var s = document.createElement("span"); s.className = "who";
+      s.textContent = "AI mentor · Sample demo reply"; d.appendChild(s);
+    }
+    d.appendChild(document.createTextNode(text));
+    msgs.appendChild(d);
+    d.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+  function sendMentor(text){
+    if(!text.trim()) return;
+    addMsg(text.trim(), "me");
+    if(quota > 0){
+      quota -= 1;
+      document.getElementById("quotaLeft").textContent = quota;
+      document.getElementById("quotaBar").style.setProperty("--w", (quota * 10) + "%");
+    }
+    setTimeout(function(){
+      addMsg(quota > 0
+        ? "Sample demo reply: in the real product this is where the AI mentor answers using your profile, roadmap and daily quota. No live AI is connected in this prototype."
+        : "Sample quota reached for today. In the real product your quota resets at midnight IST — and you would have seen it counting down before this point.", "ai");
+    }, 450);
+  }
+  document.getElementById("composer").addEventListener("submit", function(e){
+    e.preventDefault();
+    var input = document.getElementById("mentorInput");
+    sendMentor(input.value); input.value = "";
+  });
+  document.querySelectorAll(".prompt-chip").forEach(function(chip){
+    chip.addEventListener("click", function(){ sendMentor(chip.textContent); });
+  });
+
+  /* colleges: placeholder data, unverified by design */
+  var colleges = [
+    {name:"Sample Institute of Technology A", city:"Pune, Maharashtra", type:"btech", course:"B.Tech — CSE / ECE / Mechanical"},
+    {name:"Sample College of Engineering B", city:"Bengaluru, Karnataka", type:"btech", course:"B.Tech — CSE / AI-ML"},
+    {name:"Sample Polytechnic C", city:"Hyderabad, Telangana", type:"diploma", course:"Diploma — CSE / ECE"},
+    {name:"Sample Institute D", city:"Delhi NCR", type:"btech", course:"B.Tech — CSE / IT"},
+    {name:"Sample Polytechnic E", city:"Chennai, Tamil Nadu", type:"diploma", course:"Diploma — Mechanical / CSE"},
+    {name:"Sample College F", city:"Kochi, Kerala", type:"btech", course:"B.Tech — CSE / EEE"}
+  ];
+  var grid = document.getElementById("collegeGrid");
+  var compareSet = {};
+  function renderColleges(filter, query){
+    grid.innerHTML = "";
+    colleges.filter(function(c){
+      var okType = filter === "all" || c.type === filter;
+      var okQuery = (c.name + " " + c.city).toLowerCase().indexOf(query) !== -1;
+      return okType && okQuery;
+    }).forEach(function(c){
+      var card = document.createElement("article");
+      card.className = "card college";
+      card.innerHTML =
+        '<span class="tag">Placeholder</span>' +
+        "<h3></h3><p class='city'></p>" +
+        '<div style="margin-top:16px">' +
+        '<div class="fact"><span>Course</span><b class="course"></b></div>' +
+        '<div class="fact"><span>Annual fees</span><b class="unverified">Not verified yet</b></div>' +
+        '<div class="fact"><span>Ranking</span><b class="unverified">Not verified yet</b></div>' +
+        '<div class="fact"><span>Placements</span><b class="unverified">Not verified yet</b></div>' +
+        '<div class="fact"><span>Source</span><b>Pending verification</b></div>' +
+        "</div>" +
+        '<label class="check" style="margin-top:10px"><input type="checkbox"> Add to compare</label>';
+      card.querySelector("h3").textContent = c.name;
+      card.querySelector(".city").textContent = c.city;
+      card.querySelector(".course").textContent = c.course;
+      var box = card.querySelector("input");
+      box.checked = !!compareSet[c.name];
+      box.addEventListener("change", function(){
+        if(box.checked && Object.keys(compareSet).length >= 3){
+          box.checked = false;
+          document.getElementById("compareText").textContent = "Compare holds up to 3 colleges. Remove one to add another.";
+          return;
+        }
+        if(box.checked) compareSet[c.name] = true; else delete compareSet[c.name];
+        updateCompare();
+      });
+      grid.appendChild(card);
+    });
+    if(!grid.children.length){
+      grid.innerHTML = '<article class="card"><h3>No sample colleges match</h3><p style="margin-top:8px">Try a different search or filter.</p></article>';
+    }
+  }
+  function updateCompare(){
+    var names = Object.keys(compareSet);
+    var btn = document.getElementById("compareBtn");
+    document.getElementById("compareText").textContent = names.length
+      ? names.length + " selected: " + names.join(" · ") + ". Comparison uses verified fields only."
+      : "Select up to 3 sample colleges to compare. Comparison uses verified fields only.";
+    btn.disabled = names.length < 2;
+    btn.style.opacity = names.length < 2 ? ".45" : "1";
+  }
+  var activeFilter = "all";
+  document.querySelectorAll(".filter-chip").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      activeFilter = chip.dataset.filter;
+      document.querySelectorAll(".filter-chip").forEach(function(c){
+        c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+      });
+      renderColleges(activeFilter, document.getElementById("collegeSearch").value.toLowerCase());
+    });
+  });
+  document.getElementById("collegeSearch").addEventListener("input", function(e){
+    renderColleges(activeFilter, e.target.value.toLowerCase());
+  });
+  document.getElementById("compareBtn").addEventListener("click", function(){
+    document.getElementById("compareText").textContent =
+      "Sample comparison would open here — verified fields only, each with source and date. Unverified fields stay marked, never filled in.";
+  });
+  renderColleges("all", "");
+
+  /* interview waveform */
+  var wave = document.getElementById("wave");
+  var heights = [30,55,40,75,95,60,85,45,70,100,65,50,88,42,74,58,92,38,66,80,48,70,55,34];
+  heights.forEach(function(h, i){
+    var bar = document.createElement("i");
+    bar.style.setProperty("--h", h + "%");
+    if(i % 3 === 0) bar.className = "on";
+    wave.appendChild(bar);
+  });
+  var waveTimer = null;
+  document.getElementById("waveBtn").addEventListener("click", function(){
+    var bars = wave.querySelectorAll("i"), step = 0;
+    clearInterval(waveTimer);
+    waveTimer = setInterval(function(){
+      bars.forEach(function(b, i){ b.classList.toggle("on", i <= step); });
+      step += 1;
+      if(step > bars.length){ clearInterval(waveTimer); }
+    }, 90);
+  });
+
+  /* resume sample analysis */
+  document.getElementById("uploadBtn").addEventListener("click", function(){
+    var state = document.getElementById("uploadState");
+    state.textContent = "Analysing sample…";
+    setTimeout(function(){
+      state.textContent = "Sample analysis complete";
+      document.getElementById("resumeScore").textContent = "74";
+      document.getElementById("resumeRing").style.setProperty("--off", "85");
+      document.getElementById("resumeVerdict").textContent =
+        "Sample verdict: strong projects, thin impact numbers. AI-assessed estimate — not an objective score.";
+      var widths = ["68%","54%","86%"];
+      document.querySelectorAll(".resume-bar").forEach(function(b, i){
+        b.style.setProperty("--w", widths[i]);
+      });
+      document.getElementById("resumeTips").innerHTML =
+        '<div class="rowline"><div><b>Add measurable outcomes</b><br><span>AI-generated suggestion · Sample</span></div><span class="tag">Fix first</span></div>' +
+        '<div class="rowline"><div><b>Mirror target-role keywords</b><br><span>AI-generated suggestion · Sample</span></div><span class="tag">Next</span></div>';
+    }, 900);
+  });
+
+  /* initial view from hash */
+  go(location.hash.slice(1) || "landing");
+})();
+</script>
+</body>
+</html>
